@@ -1,0 +1,38 @@
+services:
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: kitty-backend
+    networks:
+      - kitty-network
+    # Бэкенд не экспонирует порты наружу, только внутри сети
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    container_name: kitty-frontend
+    depends_on:
+      - backend
+    networks:
+      - kitty-network
+    # Фронтенд не экспонирует порты наружу, только внутри сети
+
+  nginx:
+    build:
+      context: ./nginx
+      dockerfile: Dockerfile
+    container_name: kitty-nginx
+    ports:
+      - "80:80"
+    depends_on:
+      - frontend
+      - backend
+    networks:
+      - kitty-network
+
+networks:
+  kitty-network:
+    driver: bridge
+
